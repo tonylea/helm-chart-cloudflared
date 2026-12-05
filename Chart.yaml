@@ -1,0 +1,9 @@
+apiVersion: v2
+name: cloudflared
+description: Deploys cloudflared, which connects a remotely managed Cloudflare Tunnel to the cluster
+type: application
+version: 1.0.0
+appVersion: "2026.12.0"
+home: https://github.com/tonylea/helm-chart-cloudflared
+sources:
+  - https://github.com/cloudflare/cloudflared

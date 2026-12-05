@@ -1,0 +1,108 @@
+suite: deployment
+templates:
+  - templates/deployment.yaml
+set:
+  tunnelToken.secretName: cloudflared-token
+tests:
+  - it: fails without the token's Secret
+    set:
+      tunnelToken.secretName: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: tunnelToken.secretName is required
+
+  - it: reads the token from the named Secret and key
+    set:
+      tunnelToken.secretKey: tunnel-token
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TUNNEL_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: cloudflared-token
+                key: tunnel-token
+
+  - it: runs the appVersion image by default
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/cloudflare/cloudflared:2026.12.0
+
+  - it: runs the tag that is set
+    set:
+      image.tag: 2026.11.2
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/cloudflare/cloudflared:2026.11.2
+
+  - it: sets the replicas
+    set:
+      replicas: 3
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 3
+
+  - it: passes the log level and format
+    set:
+      logLevel: debug
+      logFormat: default
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - tunnel
+            - --no-autoupdate
+            - --loglevel
+            - debug
+            - --output
+            - default
+            - --metrics
+            - 0.0.0.0:2000
+            - run
+
+  - it: keeps the probe paths and takes the timing from values
+    set:
+      readinessProbe.failureThreshold: 5
+      livenessProbe.periodSeconds: 30
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe
+          value:
+            httpGet:
+              path: /ready
+              port: metrics
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 5
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe
+          value:
+            httpGet:
+              path: /healthcheck
+              port: metrics
+            periodSeconds: 30
+            timeoutSeconds: 1
+            failureThreshold: 3
+
+  - it: sets no resources by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].resources
+
+  - it: sets the resources that are given
+    set:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 32Mi
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: 5m
+              memory: 32Mi
