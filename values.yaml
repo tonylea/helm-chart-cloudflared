@@ -1,0 +1,26 @@
+image:
+  tag: ""
+
+replicas: 2
+
+tunnelToken:
+  secretName: ""
+  secretKey: token
+
+logLevel: info
+logFormat: json
+
+readinessProbe:
+  periodSeconds: 10
+  timeoutSeconds: 1
+  failureThreshold: 3
+
+livenessProbe:
+  periodSeconds: 10
+  timeoutSeconds: 1
+  failureThreshold: 3
+
+resources: {}
+
+serviceMonitor:
+  enabled: false

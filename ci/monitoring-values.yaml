@@ -1,0 +1,4 @@
+tunnelToken:
+  secretName: cloudflared-token
+serviceMonitor:
+  enabled: true
